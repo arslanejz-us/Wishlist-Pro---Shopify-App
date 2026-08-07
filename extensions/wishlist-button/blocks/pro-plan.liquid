@@ -1,0 +1,90 @@
+{% comment %}
+  Dedicated "Pro" plan card. Meant to be placed on its own page (e.g. create
+  a Page called "Upgrade to Pro" and add this block to it).
+
+  Shows the plan configured in the app's admin Pricing page as a card with a
+  horizontal row of feature checkmarks, and lets a logged-in customer buy a
+  real "Wishlist Pro Membership" product through Shopify's own checkout
+  (added to cart via the storefront Cart AJAX API, then redirected to
+  /checkout). Once the resulting order is paid, the app's orders/paid webhook
+  grants the customer 10% off + free shipping (both real automatic discounts,
+  scoped to that customer) for 30 days.
+{% endcomment %}
+<div
+  class="wishlist-pro-card"
+  data-wishlist-pro
+  {% if customer %}data-customer-id="{{ customer.id }}"{% endif %}
+>
+  <h2 class="wishlist-pro-card__heading">{{ block.settings.heading }}</h2>
+
+  <div class="wishlist-pro-card__plan" data-wishlist-plan>
+    <p class="wishlist-pro__loading">{{ block.settings.loading_label }}</p>
+  </div>
+
+  {% if customer %}
+    {% if customer.metafields["$app"].wishlist_pro.value %}
+      <div class="wishlist-pro-card__success" data-wishlist-pro-success>
+        <p>{{ block.settings.already_pro_label }}</p>
+      </div>
+    {% else %}
+      <div class="wishlist-pro-card__offer" data-wishlist-pro-offer>
+        <button
+          type="button"
+          class="wishlist-pro__button"
+          data-wishlist-pro-button
+          data-label="{{ block.settings.upgrade_label }}"
+          disabled
+        >
+          {{ block.settings.upgrade_label }}
+        </button>
+      </div>
+      <div class="wishlist-pro-card__success" data-wishlist-pro-success hidden>
+        <p>{{ block.settings.already_pro_label }}</p>
+      </div>
+    {% endif %}
+  {% else %}
+    <p class="wishlist-pro__hint">{{ block.settings.login_hint }}</p>
+  {% endif %}
+</div>
+
+{{ 'wishlist.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'pro-plan.js' | asset_url }}" defer="defer"></script>
+
+{% schema %}
+{
+  "name": "Wishlist Pro plan",
+  "target": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Pro"
+    },
+    {
+      "type": "text",
+      "id": "loading_label",
+      "label": "Loading label",
+      "default": "Loading plan…"
+    },
+    {
+      "type": "text",
+      "id": "upgrade_label",
+      "label": "Upgrade button label",
+      "default": "Upgrade Now"
+    },
+    {
+      "type": "text",
+      "id": "already_pro_label",
+      "label": "Already-pro label",
+      "default": "✓ You're a Wishlist Pro member — 10% off and free shipping are applied automatically."
+    },
+    {
+      "type": "text",
+      "id": "login_hint",
+      "label": "Guest hint text",
+      "default": "Log in to your account to upgrade to Wishlist Pro."
+    }
+  ]
+}
+{% endschema %}

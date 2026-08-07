@@ -1,0 +1,55 @@
+{% comment %}
+  Product/cart page messaging about the Pro discount:
+  - Pro member -> shows the active-discount badge.
+  - Not a member yet -> shows an upsell message linking to the Pro plan page.
+  Reads the customer metafield directly in Liquid, so no extra network
+  request is needed. Note: theme app extension blocks can't render on
+  checkout pages — Shopify shows the real automatic discount there natively
+  for Pro members, no extra work needed.
+{% endcomment %}
+{% if customer and customer.metafields["$app"].wishlist_pro.value %}
+  <div class="wishlist-pro-badge wishlist-pro-badge--active">
+    {{ block.settings.active_message }}
+  </div>
+{% else %}
+  <div class="wishlist-pro-badge wishlist-pro-badge--upsell">
+    {{ block.settings.upsell_message }}
+    {% if block.settings.pro_page_url != blank %}
+      <a href="{{ block.settings.pro_page_url }}">{{ block.settings.upsell_link_label }}</a>
+    {% endif %}
+  </div>
+{% endif %}
+
+{{ 'wishlist.css' | asset_url | stylesheet_tag }}
+
+{% schema %}
+{
+  "name": "Wishlist discount badge",
+  "target": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "active_message",
+      "label": "Active member message",
+      "default": "🎉 Wishlist Pro member — 10% off and free shipping are applied to this order."
+    },
+    {
+      "type": "text",
+      "id": "upsell_message",
+      "label": "Upsell message",
+      "default": "Not a Pro member yet?"
+    },
+    {
+      "type": "text",
+      "id": "upsell_link_label",
+      "label": "Upsell link text",
+      "default": "Upgrade now to get 10% off"
+    },
+    {
+      "type": "url",
+      "id": "pro_page_url",
+      "label": "Link to the Pro plan page"
+    }
+  ]
+}
+{% endschema %}

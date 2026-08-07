@@ -1,0 +1,42 @@
+{% comment %}
+  Add to Wishlist toggle for the current product. Merchants place this block
+  in the theme editor near the Add to cart button on the product template.
+{% endcomment %}
+<button
+  type="button"
+  class="wishlist-button"
+  data-wishlist-button
+  data-product-id="{{ product.id }}"
+  data-shop="{{ shop.permanent_domain }}"
+  {% if customer %}data-customer-id="{{ customer.id }}"{% endif %}
+  data-add-label="{{ block.settings.add_label }}"
+  data-remove-label="{{ block.settings.remove_label }}"
+  aria-pressed="false"
+>
+  <span class="wishlist-button__icon" data-wishlist-icon aria-hidden="true">&#9825;</span>
+  <span data-wishlist-label>{{ block.settings.add_label }}</span>
+</button>
+
+{{ 'wishlist.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'wishlist.js' | asset_url }}" defer="defer"></script>
+
+{% schema %}
+{
+  "name": "Wishlist button",
+  "target": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "add_label",
+      "label": "Add label",
+      "default": "Add to Wishlist"
+    },
+    {
+      "type": "text",
+      "id": "remove_label",
+      "label": "Remove label",
+      "default": "Remove from Wishlist"
+    }
+  ]
+}
+{% endschema %}
