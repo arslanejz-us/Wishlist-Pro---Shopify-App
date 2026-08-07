@@ -365,17 +365,36 @@ export default function PricingPage() {
     );
   };
 
+  const planConfigured = Boolean(form.planName) && Number(form.price) > 0;
+
   return (
     <s-page heading="Pricing">
+      <s-section>
+        <s-stack direction="inline" gap="base" alignItems="center">
+          <s-badge tone={planConfigured ? "success" : "neutral"} icon="check-circle">
+            {planConfigured ? "Plan configured" : "Plan not set up"}
+          </s-badge>
+          <s-badge tone={membershipProductId ? "success" : "neutral"} icon="cart">
+            {membershipProductId ? "Membership product live" : "Product not created"}
+          </s-badge>
+          {pendingFreeShippingCount > 0 && (
+            <s-badge tone="warning" icon="alert-triangle">
+              {pendingFreeShippingCount} member(s) need attention
+            </s-badge>
+          )}
+        </s-stack>
+      </s-section>
+
       <s-section heading="Plan details">
-        <s-paragraph>
-          Set up the plan that will be shown and can later be displayed on
-          your storefront.
+        <s-paragraph tone="neutral" color="subdued">
+          This is the plan customers see on the storefront Pro membership
+          page — the price here is what the real product will be sold for.
         </s-paragraph>
-        <s-stack direction="block" gap="base">
+        <s-grid gridTemplateColumns="1fr 1fr" gap="base">
           <s-text-field
             label="Plan name"
             name="planName"
+            icon="product"
             value={form.planName}
             onInput={updateField("planName")}
           ></s-text-field>
@@ -385,38 +404,47 @@ export default function PricingPage() {
             value={String(form.price)}
             onInput={updateField("price")}
           ></s-money-field>
-          <s-select
-            label="Billing interval"
-            name="interval"
-            value={form.interval}
-            onChange={updateField("interval")}
-          >
-            <s-option value="MONTHLY">Monthly</s-option>
-            <s-option value="ANNUAL">Annual</s-option>
-          </s-select>
-        </s-stack>
+        </s-grid>
+        <s-select
+          label="Billing interval"
+          name="interval"
+          value={form.interval}
+          onChange={updateField("interval")}
+        >
+          <s-option value="MONTHLY">Monthly</s-option>
+          <s-option value="ANNUAL">Annual</s-option>
+        </s-select>
       </s-section>
 
-      <s-section heading="Other options">
-        <s-paragraph>
+      <s-section heading="Features">
+        <s-paragraph tone="neutral" color="subdued">
           List additional features or options included in this plan, one per
-          line.
+          line — shown as a checklist on the storefront Pro card.
         </s-paragraph>
         <s-text-area
           label="Features"
           name="features"
+          rows={4}
           value={form.features}
           onInput={updateField("features")}
         ></s-text-area>
       </s-section>
 
+      <s-divider direction="inline"></s-divider>
+
       <s-section heading="Membership product">
-        <s-paragraph>
+        <s-stack direction="inline" gap="base" alignItems="center">
+          <s-badge tone={membershipProductId ? "success" : "neutral"}>
+            {membershipProductId ? "Active" : "Not created"}
+          </s-badge>
+        </s-stack>
+        <s-paragraph tone="neutral" color="subdued">
           {membershipProductId
             ? "Customers buy this real product to become a Wishlist Pro member for 30 days. Re-sync it any time you change the price above."
             : "Create the real Shopify product customers purchase (at the price set above) to become a Wishlist Pro member for 30 days."}
         </s-paragraph>
         <s-button
+          icon={membershipProductId ? "refresh" : "plus"}
           onClick={handleSyncMembershipProduct}
           {...(isSyncingProduct ? { loading: true } : {})}
         >
@@ -427,15 +455,19 @@ export default function PricingPage() {
       </s-section>
 
       <s-section heading="Existing Pro members">
-        <s-paragraph>
-          {pendingFreeShippingCount > 0
-            ? `${pendingFreeShippingCount} Pro member(s) are missing the free shipping discount.`
-            : "All Pro members have a free shipping discount."}{" "}
-          Run this any time a member&apos;s discount was created before free
-          shipping was added — it also re-checks that their percentage
-          discount is set to combine with shipping.
-        </s-paragraph>
+        {pendingFreeShippingCount > 0 ? (
+          <s-banner heading="Some members are missing free shipping" tone="warning">
+            {pendingFreeShippingCount} Pro member(s) are missing the free
+            shipping discount. Run this to repair it — it also re-checks
+            that their percentage discount is set to combine with shipping.
+          </s-banner>
+        ) : (
+          <s-banner heading="All Pro members are up to date" tone="success">
+            Every Pro member currently has both discounts applied correctly.
+          </s-banner>
+        )}
         <s-button
+          icon="refresh"
           onClick={handleBackfillFreeShipping}
           {...(isBackfilling ? { loading: true } : {})}
         >
@@ -446,6 +478,7 @@ export default function PricingPage() {
       <s-button
         slot="primary-action"
         variant="primary"
+        icon="save"
         onClick={handleSave}
         {...(isSaving ? { loading: true } : {})}
       >
