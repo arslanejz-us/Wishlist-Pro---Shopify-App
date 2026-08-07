@@ -18,16 +18,18 @@ export default function App() {
   return (
     <div className={styles.index}>
       <div className={styles.content}>
-        <h1 className={styles.heading}>A short heading about [your app]</h1>
+        <p className={styles.eyebrow}>Wishlist</p>
+        <h1 className={styles.heading}>Turn wishlists into sales</h1>
         <p className={styles.text}>
-          A tagline about [your app] that describes your value proposition.
+          Let customers save their favorite products and come back to buy
+          them — with a Pro membership that rewards your best shoppers with
+          10% off and free shipping.
         </p>
         {showForm && (
           <Form className={styles.form} method="post" action="/auth/login">
             <label className={styles.label}>
               <span>Shop domain</span>
-              <input className={styles.input} type="text" name="shop" />
-              <span>e.g: my-shop-domain.myshopify.com</span>
+              <input className={styles.input} type="text" name="shop" placeholder="my-shop-domain.myshopify.com" />
             </label>
             <button className={styles.button} type="submit">
               Log in
@@ -36,16 +38,25 @@ export default function App() {
         )}
         <ul className={styles.list}>
           <li>
-            <strong>Product feature</strong>. Some detail about your feature and
-            its benefit to your customer.
+            <span className={styles.checkIcon}>&#10003;</span>
+            <div>
+              <strong>One-click wishlist button</strong>
+              <p>Customers save products with a heart icon right on your product pages.</p>
+            </div>
           </li>
           <li>
-            <strong>Product feature</strong>. Some detail about your feature and
-            its benefit to your customer.
+            <span className={styles.checkIcon}>&#10003;</span>
+            <div>
+              <strong>Wishlist Pro membership</strong>
+              <p>A real, paid membership — 10% off and free shipping for 30 days.</p>
+            </div>
           </li>
           <li>
-            <strong>Product feature</strong>. Some detail about your feature and
-            its benefit to your customer.
+            <span className={styles.checkIcon}>&#10003;</span>
+            <div>
+              <strong>No setup headaches</strong>
+              <p>Add the theme block, set your price, and you&apos;re live.</p>
+            </div>
           </li>
         </ul>
       </div>
