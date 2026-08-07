@@ -27,7 +27,19 @@ const SET_PRO_METAFIELD = `#graphql
   }
 `;
 
-export async function createProPercentageDiscount(admin, customerGid) {
+// `excludeCollectionId` should be the "discount eligible" collection created
+// alongside the membership product (everything tagged other than the
+// membership product itself) — without it, a Pro member re-buying the
+// membership would get 10% off the membership purchase too.
+export async function createProPercentageDiscount(
+  admin,
+  customerGid,
+  excludeCollectionId,
+) {
+  const items = excludeCollectionId
+    ? { collections: { add: [excludeCollectionId] } }
+    : { all: true };
+
   const response = await admin.graphql(CREATE_PRO_DISCOUNT, {
     variables: {
       discount: {
@@ -35,7 +47,7 @@ export async function createProPercentageDiscount(admin, customerGid) {
         startsAt: new Date().toISOString(),
         customerGets: {
           value: { percentage: DISCOUNT_PERCENTAGE },
-          items: { all: true },
+          items,
         },
         context: {
           customers: { add: [customerGid] },

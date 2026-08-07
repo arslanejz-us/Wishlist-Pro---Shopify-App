@@ -43,6 +43,7 @@ model PricingPlan {
   features            String   @default("")
   membershipProductId String?
   membershipVariantId String?
+  discountEligibleCollectionId String?
   updatedAt           DateTime @updatedAt
 }
 

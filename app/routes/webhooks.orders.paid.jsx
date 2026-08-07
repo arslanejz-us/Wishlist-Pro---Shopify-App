@@ -48,7 +48,11 @@ export const action = async ({ request }) => {
       let freeShippingDiscountId = existing.freeShippingDiscountId;
 
       if (!discountId) {
-        const result = await createProPercentageDiscount(admin, customerGid);
+        const result = await createProPercentageDiscount(
+          admin,
+          customerGid,
+          plan.discountEligibleCollectionId,
+        );
         if (!result.errors) discountId = result.discountId;
       }
       if (!freeShippingDiscountId) {
@@ -64,7 +68,11 @@ export const action = async ({ request }) => {
       return new Response();
     }
 
-    const discountResult = await createProPercentageDiscount(admin, customerGid);
+    const discountResult = await createProPercentageDiscount(
+      admin,
+      customerGid,
+      plan.discountEligibleCollectionId,
+    );
     if (discountResult.errors) {
       console.error("Failed to create Pro discount", discountResult.errors);
       return new Response();

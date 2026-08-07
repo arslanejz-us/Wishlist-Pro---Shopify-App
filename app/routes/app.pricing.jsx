@@ -8,6 +8,11 @@ import {
   allowProDiscountToCombineWithShipping,
 } from "../wishlist-pro.server";
 
+// Tags the membership product so a collection can target "every product
+// except this one" for the Pro discount — otherwise a member re-buying the
+// membership would get 10% off the membership purchase itself.
+const MEMBERSHIP_PRODUCT_TAG = "wishlist-pro-membership";
+
 const CREATE_MEMBERSHIP_PRODUCT = `#graphql
   mutation CreateWishlistMembershipProduct($product: ProductCreateInput!) {
     productCreate(product: $product) {
@@ -17,6 +22,23 @@ const CREATE_MEMBERSHIP_PRODUCT = `#graphql
           edges { node { id } }
         }
       }
+      userErrors { field message }
+    }
+  }
+`;
+
+const ADD_MEMBERSHIP_TAG = `#graphql
+  mutation AddWishlistMembershipTag($id: ID!, $tags: [String!]!) {
+    tagsAdd(id: $id, tags: $tags) {
+      userErrors { field message }
+    }
+  }
+`;
+
+const CREATE_DISCOUNT_ELIGIBLE_COLLECTION = `#graphql
+  mutation CreateWishlistDiscountCollection($input: CollectionInput!) {
+    collectionCreate(input: $input) {
+      collection { id }
       userErrors { field message }
     }
   }
@@ -99,6 +121,7 @@ export const action = async ({ request }) => {
           product: {
             title: `${plan.planName || "Wishlist Pro"} Membership`,
             status: "ACTIVE",
+            tags: [MEMBERSHIP_PRODUCT_TAG],
           },
         },
       });
@@ -117,7 +140,13 @@ export const action = async ({ request }) => {
     const variantResponse = await admin.graphql(UPDATE_MEMBERSHIP_VARIANT_PRICE, {
       variables: {
         productId,
-        variants: [{ id: variantGid, price: priceString }],
+        variants: [
+          {
+            id: variantGid,
+            price: priceString,
+            inventoryItem: { requiresShipping: false },
+          },
+        ],
       },
     });
     const variantJson = await variantResponse.json();
@@ -125,6 +154,40 @@ export const action = async ({ request }) => {
       variantJson.data?.productVariantsBulkUpdate?.userErrors ?? [];
     if (variantErrors.length > 0) {
       return { membershipError: "Failed to set product price", membershipErrors: variantErrors };
+    }
+
+    // Tagging is idempotent, so this runs for both new and existing
+    // products — it also repairs products created before the discount
+    // exclusion tag existed.
+    await admin.graphql(ADD_MEMBERSHIP_TAG, {
+      variables: { id: productId, tags: [MEMBERSHIP_PRODUCT_TAG] },
+    });
+
+    let discountEligibleCollectionId = plan.discountEligibleCollectionId;
+    if (!discountEligibleCollectionId) {
+      const collectionResponse = await admin.graphql(
+        CREATE_DISCOUNT_ELIGIBLE_COLLECTION,
+        {
+          variables: {
+            input: {
+              title: "Wishlist Pro discount eligible",
+              ruleSet: {
+                appliedDisjunctively: false,
+                rules: [
+                  {
+                    column: "TAG",
+                    relation: "NOT_EQUALS",
+                    condition: MEMBERSHIP_PRODUCT_TAG,
+                  },
+                ],
+              },
+            },
+          },
+        },
+      );
+      const collectionJson = await collectionResponse.json();
+      discountEligibleCollectionId =
+        collectionJson.data?.collectionCreate?.collection?.id ?? null;
     }
 
     if (isNewProduct) {
@@ -142,22 +205,21 @@ export const action = async ({ request }) => {
           },
         });
       }
+    }
 
-      const membershipVariantId = variantGid.split("/").pop();
-      await db.pricingPlan.update({
-        where: { shop: session.shop },
-        data: { membershipProductId: productId, membershipVariantId },
-      });
-
-      return {
+    const membershipVariantId = variantGid.split("/").pop();
+    await db.pricingPlan.update({
+      where: { shop: session.shop },
+      data: {
         membershipProductId: productId,
         membershipVariantId,
-      };
-    }
+        discountEligibleCollectionId,
+      },
+    });
 
     return {
       membershipProductId: productId,
-      membershipVariantId: plan.membershipVariantId,
+      membershipVariantId,
     };
   }
 
