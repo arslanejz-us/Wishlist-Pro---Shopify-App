@@ -31,3 +31,5 @@ database.sqlite
 
 # Local dev server terminal output
 .dev-server.log
+.vercel
+.env*
