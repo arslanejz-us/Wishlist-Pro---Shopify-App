@@ -1,50 +1,100 @@
 {% comment %}
-  Dedicated "Pro" plan card. Meant to be placed on its own page (e.g. create
-  a Page called "Upgrade to Pro" and add this block to it).
+  Dedicated "Pro" plan section. Meant to be placed on its own page (e.g.
+  create a Page called "Upgrade to Pro" and add this block to it).
 
   Shows the plan configured in the app's admin Pricing page as a card with a
-  horizontal row of feature checkmarks, and lets a logged-in customer buy a
-  real "Wishlist Pro Membership" product through Shopify's own checkout
-  (added to cart via the storefront Cart AJAX API, then redirected to
-  /checkout). Once the resulting order is paid, the app's orders/paid webhook
-  grants the customer 10% off + free shipping (both real automatic discounts,
-  scoped to that customer) for 30 days.
+  feature checklist, and lets a logged-in customer buy a real "Wishlist Pro
+  Membership" product through Shopify's own checkout (added to cart via the
+  storefront Cart AJAX API, then redirected to /checkout). Once the
+  resulting order is paid, the app's orders/paid webhook grants the
+  customer 10% off + free shipping (both real automatic discounts, scoped
+  to that customer) for 30 days.
 {% endcomment %}
-<div
-  class="wishlist-pro-card"
-  data-wishlist-pro
-  {% if customer %}data-customer-id="{{ customer.id }}"{% endif %}
->
-  <h2 class="wishlist-pro-card__heading">{{ block.settings.heading }}</h2>
+<div class="wishlist-pro-section">
+  <p class="wishlist-pro-section__eyebrow">Wishlist</p>
+  <h1 class="wishlist-pro-section__heading">{{ block.settings.heading }}</h1>
+  <p class="wishlist-pro-section__subtext">{{ block.settings.subheading }}</p>
 
-  <div class="wishlist-pro-card__plan" data-wishlist-plan>
-    <p class="wishlist-pro__loading">{{ block.settings.loading_label }}</p>
+  <div class="wishlist-pro-section__badges">
+    <div class="wishlist-pro-section__badge wishlist-pro-section__badge--1">
+      <svg
+        class="wishlist-pro-section__badge-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        aria-hidden="true"
+      >
+        <path d="M20.59 13.41 11 3.83A2 2 0 0 0 9.59 3.24L4 3a1 1 0 0 0-1 1l.24 5.59a2 2 0 0 0 .59 1.41l9.58 9.59a2 2 0 0 0 2.83 0l4.35-4.35a2 2 0 0 0 0-2.83Z" />
+        <circle cx="7.5" cy="7.5" r="1.5" fill="currentColor" stroke="none" />
+      </svg>
+      <div>
+        <strong>10% OFF</strong>
+        <span>every order, automatically</span>
+      </div>
+    </div>
+    <div class="wishlist-pro-section__badge wishlist-pro-section__badge--2">
+      <svg
+        class="wishlist-pro-section__badge-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        aria-hidden="true"
+      >
+        <rect x="1" y="7" width="14" height="10" rx="1.5" />
+        <path d="M15 10h3.5L21 13.5V17h-6z" />
+        <circle cx="6" cy="19" r="1.6" fill="currentColor" stroke="none" />
+        <circle cx="17.5" cy="19" r="1.6" fill="currentColor" stroke="none" />
+      </svg>
+      <div>
+        <strong>Free shipping</strong>
+        <span>on every Pro order</span>
+      </div>
+    </div>
   </div>
 
-  {% if customer %}
-    {% if customer.metafields["$app"].wishlist_pro.value %}
-      <div class="wishlist-pro-card__success" data-wishlist-pro-success>
-        <p>{{ block.settings.already_pro_label }}</p>
-      </div>
+  <div
+    class="wishlist-pro-card"
+    data-wishlist-pro
+    {% if customer %}data-customer-id="{{ customer.id }}"{% endif %}
+  >
+    <div class="wishlist-pro-card__plan" data-wishlist-plan>
+      <p class="wishlist-pro__loading">{{ block.settings.loading_label }}</p>
+    </div>
+
+    {% if customer %}
+      {% if customer.metafields["$app"].wishlist_pro.value %}
+        <div class="wishlist-pro-card__success" data-wishlist-pro-success>
+          <p>{{ block.settings.already_pro_label }}</p>
+        </div>
+      {% else %}
+        <div class="wishlist-pro-card__offer" data-wishlist-pro-offer>
+          <button
+            type="button"
+            class="wishlist-pro__button"
+            data-wishlist-pro-button
+            data-label="{{ block.settings.upgrade_label }}"
+            disabled
+          >
+            {{ block.settings.upgrade_label }}
+          </button>
+          <p class="wishlist-pro-card__trust">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="4" y="10" width="16" height="10" rx="2" />
+              <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+            </svg>
+            Secure checkout via Shopify — real order, instant activation
+          </p>
+        </div>
+        <div class="wishlist-pro-card__success" data-wishlist-pro-success hidden>
+          <p>{{ block.settings.already_pro_label }}</p>
+        </div>
+      {% endif %}
     {% else %}
-      <div class="wishlist-pro-card__offer" data-wishlist-pro-offer>
-        <button
-          type="button"
-          class="wishlist-pro__button"
-          data-wishlist-pro-button
-          data-label="{{ block.settings.upgrade_label }}"
-          disabled
-        >
-          {{ block.settings.upgrade_label }}
-        </button>
-      </div>
-      <div class="wishlist-pro-card__success" data-wishlist-pro-success hidden>
-        <p>{{ block.settings.already_pro_label }}</p>
-      </div>
+      <p class="wishlist-pro__hint">{{ block.settings.login_hint }}</p>
     {% endif %}
-  {% else %}
-    <p class="wishlist-pro__hint">{{ block.settings.login_hint }}</p>
-  {% endif %}
+  </div>
 </div>
 
 {{ 'wishlist.css' | asset_url | stylesheet_tag }}
@@ -59,7 +109,13 @@
       "type": "text",
       "id": "heading",
       "label": "Heading",
-      "default": "Pro"
+      "default": "Unlock Wishlist Pro"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Become a Pro member and get 10% off every order plus free shipping, automatically applied at checkout."
     },
     {
       "type": "text",
