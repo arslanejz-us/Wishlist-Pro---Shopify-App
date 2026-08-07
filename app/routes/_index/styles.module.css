@@ -1,13 +1,55 @@
 .index {
-  align-items: center;
   display: flex;
+  align-items: center;
   justify-content: center;
-  min-height: 100%;
+  min-height: 100vh;
   width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
   text-align: center;
   padding: 4rem 1.5rem;
   background: linear-gradient(180deg, #161616 0%, #0a0a0a 100%);
   color: #fff;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes shine {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+.eyebrow,
+.heading,
+.text,
+.badges,
+.form,
+.list {
+  opacity: 0;
+  animation: fadeInUp 0.6s ease forwards;
 }
 
 .eyebrow {
@@ -17,32 +59,102 @@
   letter-spacing: 0.15em;
   text-transform: uppercase;
   opacity: 0.6;
-}
-
-.heading,
-.text {
-  padding: 0;
-  margin: 0;
+  animation-delay: 0s;
 }
 
 .heading {
+  padding: 0;
+  margin: 0;
   font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 800;
   letter-spacing: -0.02em;
+  animation-delay: 0.08s;
 }
 
 .text {
+  padding: 0;
+  margin: 0.75rem auto 0;
   font-size: 1.1rem;
   color: rgba(255, 255, 255, 0.7);
-  padding-bottom: 2rem;
   max-width: 34rem;
-  margin: 0.75rem auto 0;
+  animation-delay: 0.16s;
 }
 
 .content {
   display: grid;
   gap: 2rem;
   max-width: 60rem;
+  width: 100%;
+}
+
+.badges {
+  display: flex;
+  justify-content: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  animation-delay: 0.24s;
+}
+
+.badge {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1.4rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  text-align: left;
+  animation: float 3.5s ease-in-out infinite;
+}
+
+.badge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(255, 255, 255, 0.12),
+    transparent
+  );
+  animation: shine 3.5s ease-in-out infinite;
+}
+
+.badgeFloat1 {
+  animation-delay: 0s;
+}
+
+.badgeFloat1::after {
+  animation-delay: 0.3s;
+}
+
+.badgeFloat2 {
+  animation-delay: 0.4s;
+}
+
+.badgeFloat2::after {
+  animation-delay: 1.1s;
+}
+
+.badgeIcon {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  color: #4ade80;
+}
+
+.badge strong {
+  display: block;
+  font-size: 1.05rem;
+}
+
+.badge span {
+  display: block;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.55);
 }
 
 .form {
@@ -52,24 +164,28 @@
   margin: 0 auto;
   gap: 1rem;
   flex-wrap: wrap;
+  animation-delay: 0.32s;
 }
 
 .label {
   display: grid;
   gap: 0.35rem;
   width: 20rem;
+  max-width: 100%;
   text-align: left;
   font-size: 0.9rem;
   color: rgba(255, 255, 255, 0.6);
 }
 
 .input {
+  width: 100%;
   padding: 0.7rem 0.9rem;
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.15);
   background: rgba(255, 255, 255, 0.05);
   color: #fff;
   font: inherit;
+  transition: border-color 0.15s ease;
 }
 
 .input::placeholder {
@@ -106,10 +222,12 @@
   display: flex;
   gap: 2rem;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
+  animation-delay: 0.4s;
 }
 
 .list > li {
   flex: 1;
+  min-width: 0;
   max-width: 20rem;
   text-align: left;
   display: flex;
@@ -155,5 +273,19 @@
 
   .label {
     width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eyebrow,
+  .heading,
+  .text,
+  .badges,
+  .form,
+  .list,
+  .badge,
+  .badge::after {
+    animation: none;
+    opacity: 1;
   }
 }
